@@ -61,7 +61,7 @@ cmd /c 'set "NoDefaultCurrentDirectoryInExePath=" && cd /d D:\__dev\code\tf-mod-
 9. **`PickupConfiguration.Chance` vaut 1 par défaut** : à poser à `0.001f` quand le taux est compté en millièmes, sinon le pickup tombe à chaque manche et chasse les autres.
 10. **Interop** : ne résoudre l'API d'un mod optionnel qu'au premier besoin, ne mettre en cache que les succès, jamais de version minimale entre mods du dépôt.
 11. **`Screen.Width` ment** sous Upscale (640/960) et vaut 420 sous WiderSet même en Standard : lire la taille logique sur `level.Tiles.Grid` ou `WrapMath`.
-12. **Ne jamais monter une version** de soi-même (1.1.0 partout, 1.1.1 pour Nova/Power/CTF/Archer) ; Eric décide.
+12. **Ne jamais monter une version** de soi-même (1.1.0 partout, 1.1.1 pour Nova/Power/CTF/Archer/LoaderAI) ; Eric décide.
 
 Liste complète, avec les remèdes : les fiches ci-dessous, et en particulier [references/harmony-et-cycle-de-vie.md](references/harmony-et-cycle-de-vie.md).
 
