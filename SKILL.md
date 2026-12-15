@@ -54,7 +54,8 @@ cmd /c 'set "NoDefaultCurrentDirectoryInExePath=" && cd /d D:\__dev\code\tf-mod-
 3. **Pas de logique dans un `Render`** : elle disparaît avec l'affichage (inlining, couche non dessinée).
 4. **Le cycle de vie Monocle ment** : `Scene` est null pendant l'image où l'entité est ajoutée ; en fin de manche ni `Removed()` ni `Scene = null`. Les registres statiques par `PlayerIndex` restent sales d'une manche à l'autre et sont écrasés par les doubles du mod Power.
 5. **Un `Level` n'a que les couches -3, 0, 2, 3, 4, 10** : une entité sur la couche 1 lève `KeyNotFoundException`. HUD = couche 3.
-6. **Réapparition en pleine manche** : `new Player(..., frozen: false, flash: false, indicator: true)` puis `player.Flash(n)`. `flash: true` rend l'archer invincible pour toujours.
+6. **Réapparition en pleine manche** : `new Player(..., frozen: false, flash: false, indicator: true)` puis `player.Flash(n)`. `flash: true` rend l'archer invincible pour toujours. Avec `indicator: true`, appeler `player.Indicator?.OnIntroStart(true)` après l'`Add` : le jeu ne lance le compte à rebours de l'étiquette qu'à l'intro de manche, sinon le nom reste au-dessus de la tête jusqu'à la fin.
+13. **Une mort à `killerIndex == -1` est une mort du décor** : en Headhunters elle coûte un point à la victime. Tout ce qui tue au nom d'un archer doit passer son index ; le missile du TechnoMage (`TechnoMissile.Explode`) explose pour -1 (voir Power, `MyTechnoMissile`).
 7. **`TFGame.Font` n'a ni accents ni flèches** : tout texte dynamique passe par un filtre sur `TFGame.Font.Characters`, sinon `MeasureString` lève en plein rendu.
 8. **`Calc.Random.Range(min, amplitude)`** : le second argument est une amplitude, pas un max.
 9. **`PickupConfiguration.Chance` vaut 1 par défaut** : à poser à `0.001f` quand le taux est compté en millièmes, sinon le pickup tombe à chaque manche et chasse les autres.
