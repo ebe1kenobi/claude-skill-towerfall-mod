@@ -1,0 +1,13 @@
+{
+  "name": "Probe",
+  "version": "1.1.0",
+  "author": "ebe1.kenobi",
+  "description": "Development probe: writes what the game is showing to Saves/Probe/state.txt, and plays key presses queued in Saves/Probe/input.txt. Lets the game be inspected and driven from outside. Turn it off to play.",
+  "dll": "TFModFortRiseProbe.dll",
+  "dependencies": [
+    {
+      "name": "FortRise",
+      "version": "5.3.3"
+    }
+  ]
+}

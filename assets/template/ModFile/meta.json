@@ -1,0 +1,13 @@
+{
+  "name": "__META__",
+  "version": "1.1.0",
+  "author": "ebe1.kenobi",
+  "description": "__DESC__",
+  "dll": "__PROJECT__.dll",
+  "dependencies": [
+    {
+      "name": "FortRise",
+      "version": "5.3.3"
+    }
+  ]
+}
