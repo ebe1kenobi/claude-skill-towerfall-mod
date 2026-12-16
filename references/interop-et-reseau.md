@@ -1,6 +1,6 @@
 # Interop entre mods, réseau, processus externes
 
-Exemples : `tf-mod-fortrise-archer\VSCode\API\` (une interface par sujet, `ApiImplementation.cs`), `tf-mod-fortrise-loader-ai` (API d'inscription d'agents), `tf-mod-fortrise-power` ↔ Archer, `tf-mod-fortrise-poto\VSCode\Core\APIAward.cs` (HTTP en arrière-plan), `tf-mod-fortrise-wincounters\VSCode\Core\APIStat.cs`, `tf-mod-fortrise-rl-env\VSCode\Net\RLBridge.cs` (TCP local avec Python).
+Exemples : `tf-mod-fortrise-archer\VSCode\API\` (une interface par sujet, `ApiImplementation.cs`), `tf-mod-fortrise-loader-ai` (API d'inscription d'agents), `tf-mod-fortrise-power` ↔ Archer, `tf-mod-fortrise-poto\VSCode\Core\APIAward.cs` (HTTP en arrière-plan), `tf-mod-fortrise-wincounters\VSCode\Core\APIStat.cs`, `tf-mod-fortrise-ia-training\VSCode\Net\RLBridge.cs` (TCP local avec Python).
 
 ## Exposer une API
 

@@ -1,6 +1,6 @@
 # Modes de jeu versus
 
-Exemples : `tf-mod-fortrise-gamemode-juggernaut` (le plus propre, à copier), `-pillage` (morts remplacées), `-ctf` (équipes, drapeaux), `-soccer` (équipes, balle, morts coupées), `-race`, `-playtag`, `-respawn`, `-survival`, `-levelscroll` / `-scroll` (niveau qui défile), `-training`.
+Exemples : `tf-mod-fortrise-gamemode-juggernaut` (le plus propre, à copier), `-pillage` (morts remplacées), `-ctf` (équipes, drapeaux), `-soccer` (équipes, balle, morts coupées), `-race`, `-playtag`, `-respawn`, `-survival`, `-levelscroll` (niveau qui défile ; `-scroll`, archivé le 2026-12-16, est remplacé par LevelScroll et Race), `-training`.
 
 ## Inscription
 

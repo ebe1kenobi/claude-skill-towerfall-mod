@@ -1,6 +1,6 @@
 # IA (LoaderAI) et physique de l'archer
 
-Exemples : `tf-mod-fortrise-loader-ai` (le chargeur : cases du rollcall, `Input : KeyboardInput`, `AgentAdapter`), `tf-mod-fortrise-ai-kepler` (graphe de figures simulées, A* en images, tir, réflexes ; dépôt git, gros README), `-ai-nova` (simulation courte + réflexes), `-ai-jimmy` (figures mesurées à la main), `tf-mod-fortrise-rl-env` (apprentissage par renforcement en Python, export de modèles en mods).
+Exemples : `tf-mod-fortrise-loader-ai` (le chargeur : cases du rollcall, `Input : KeyboardInput`, `AgentAdapter`), `tf-mod-fortrise-ai-kepler` (graphe de figures simulées, A* en images, tir, réflexes ; dépôt git, gros README), `-ai-nova` (simulation courte + réflexes), `-ai-jimmy` (figures mesurées à la main), `tf-mod-fortrise-ia-training` (apprentissage par renforcement en Python, export de modèles en mods).
 
 ## Écrire une IA
 

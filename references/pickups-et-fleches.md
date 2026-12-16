@@ -1,6 +1,6 @@
 # Pickups (objets de coffre) et flèches
 
-Exemples : `tf-mod-fortrise-pickup-gravity` (le plus complet : rareté, crochet de tour, mode TEST, popup de variante), `-blackhole`, `-arrowbomb`, `-lava` (pas `-lava2`, copie à ignorer), `-rotate`, `tf-mod-fortrise-arrows` (MissileArrow : flèche + objet de coffre), `tf-mod-fortrise-weapons` (armes qui remplacent l'arc), `tf-mod-fortrise-power` (PowerPickup).
+Exemples : `tf-mod-fortrise-pickup-gravity` (le plus complet : rareté, crochet de tour, mode TEST, popup de variante), `-blackhole`, `-arrowbomb`, `-lava` (pas `-lava2`, copie à ignorer), `-rotate`, `tf-mod-fortrise-pickup-arrows` (MissileArrow : flèche + objet de coffre), `tf-mod-fortrise-weapons` (armes qui remplacent l'arc), `tf-mod-fortrise-power` (PowerPickup).
 
 ## Un pickup
 
