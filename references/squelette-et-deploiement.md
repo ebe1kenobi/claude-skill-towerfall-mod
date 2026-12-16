@@ -38,6 +38,8 @@ Un mod **sans code** (archer, tour) n'a ni `VSCode/` ni dll : seulement `meta.js
 - `name` est l'identifiant que les autres mods citent (`GetApi<T>("Archer")`, dépendances). Ne pas le renommer à la légère.
 - Dépendance entre mods du dépôt : toujours `1.1.0` (un minimum ; 1.1.1 le satisfait).
 - `optionalDependencies` : chargé avant nous s'il est là, absent sinon. Ne résout **pas** le problème de l'interop au constructeur (voir interop-et-reseau.md).
+- **FortRise 5.5.0 plante au démarrage** (`ArgumentOutOfRangeException` dans `ModuleManager.LoadMods`, précédé de `'X' is already loaded, skipping.`) dès qu'un mod **dont d'autres dépendent** est retardé par une dépendance optionnelle (absente, ou cycle comme Archer ↔ Power). La deuxième passe du chargeur charge ses dépendants en cascade et les retire de la liste qu'elle parcourt par index. Règle : un mod dont d'autres dépendent (Archer, LoaderAI) **ne déclare aucune `optionalDependencies`** ; il lit les autres par `GetApi` paresseux, qui ne regarde pas le `meta.json`. Toujours présent dans `main` en décembre 2026.
+- FortRise 5.5.0 a aussi retiré `ModuleMetadata.Author` : l'appeler lève `MissingMethodException` à l'exécution, pas à la compilation d'un mod déjà construit.
 - Pour monter une version (seulement à la demande d'Eric) : `meta.json` **et** `<ModVersion>` du csproj, puis redéployer.
 
 ## csproj
