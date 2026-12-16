@@ -44,6 +44,7 @@ Une donnée par ligne (`clé=valeur`) : un simple filtre suffit pour lire, sans 
 | `scene` | Type de la scène (`MainMenu`, `Level`, `LevelLoaderXML`…) ; l'écran des résultats est une entité **dans** `Level`, pas une scène |
 | `active` | La fenêtre a-t-elle le focus (Probe marche sans, mais cela distingue « touche ratée » de « clavier non lu ») |
 | `queue`, `holding` | Gestes encore en file ; touche tenue à l'instant |
+| `vk.calls` | Images où la fusion des touches a tourné : s'il n'avance plus alors que `time=` avance, les touches virtuelles sont mortes |
 | `auto` | Avance automatique : `on (20)` ou `off` |
 | `inputs` | Ce qui tient chaque emplacement : `0:KeyboardInput,1:KeyboardInput*,2:vide…` (`*` = tenu par Probe) |
 | `players` | Emplacements où un archer est entré (`0,1`) ou `aucun` |
@@ -87,7 +88,7 @@ Le module charge quatre `IHookable`, chacun **dans son propre try/catch** : un a
 | Fichier | Accroche | Rôle |
 |---|---|---|
 | `Core/Probe.cs` | postfix `TFGame.Update` | Lit `input.txt` à chaque image, appelle `AutoAdvance.Tick`, écrit `state.txt` toutes les 10 images |
-| `Core/VirtualKeys.cs` | postfix `MInput.KeyboardData.Update` **et** `UpdateNull` | Fusionne la touche du moment dans `CurrentState` |
+| `Core/VirtualKeys.cs` | transpileur sur `Engine.Update` (appel inséré après `MInput.Update()`) | Fusionne la touche du moment dans `CurrentState` |
 | `Core/VirtualPads.cs` | (appelé par les ordres) | Claviers virtuels par emplacement, rebranchement du rollcall |
 | `Core/AutoAdvance.cs` | `VersusRoundResults.Update`, `ReplayViewer.Watch`/`Update`, `VersusStart.SessionIntroSequence` | Passe le carton du titre, l'écran d'aide, le ralenti, l'écran des résultats |
 | `Core/TreasureTrace.cs` | postfix des constructeurs de `TreasureSpawner` | Journalise le tirage réel des coffres (poids et pourcentages) |
@@ -95,7 +96,9 @@ Le module charge quatre `IHookable`, chacun **dans son propre try/catch** : un a
 Les choix qui ont coûté un essai chacun, à garder si l'on réécrit :
 
 - **Une seule prise pour tout le clavier.** `MInput.KeyboardData.CurrentState` est un champ public, et tout le jeu (menus, rollcall, claviers des joueurs) lit `MInput.Keyboard.Check/Pressed` à travers lui. En postfix, on y ajoute la touche virtuelle aux touches réelles : chaque écran répond comme si quelqu'un tapait, sans pilote par écran, et le clavier physique continue de marcher. `Pressed` fonctionne tout seul, car le jeu recopie l'état fusionné dans `PreviousState`.
-- **Accrocher aussi `UpdateNull`.** `MInput.Update` n'appelle `Keyboard.Update()` que si `Engine.Instance.IsActive`, c'est-à-dire si la fenêtre est au premier plan ; sinon `UpdateNull` pose un état vide. Or piloter depuis un terminal veut dire, par construction, que la fenêtre n'a pas le focus.
+- **Après `MInput.Update`, focus ou pas.** `MInput.Update` n'appelle `Keyboard.Update()` que si la fenêtre a le focus, sinon `UpdateNull` pose un état vide ; piloter depuis un terminal veut dire que la fenêtre n'a pas le focus. Jusqu'à FortRise 5.3.4, des postfixes sur `KeyboardData.Update` et `UpdateNull` suffisaient. **Sous FortRise 5.5.0 (net10), ils cessent d'être appelés au bout de quelques secondes** (l'appelant recompilé inline l'appelé) : file figée, aucune erreur. D'où le transpileur sur `Engine.Update`, appelé virtuellement et jamais inliné.
+- **Mods qui figent la sonde** (vu sous 5.5.0) : `DShad.TF.EX`, `TF.Replay` et `TF.State` sautent `TFGame.Update` après le menu principal ; les mettre en liste noire le temps du pilotage. `WinCounters` affiche « ERROR - STATS NOT LOADED » sur les captures.
+- **Attendre `menu.canact=True`** avant chaque touche de menu : une touche envoyée pendant une transition est perdue. `state.txt` peut être verrouillé en pleine écriture : relire.
 - **Deux images relâchées entre deux gestes** (`GAP`). Sans elles, `Down` puis `Down` donnent un seul appui tenu deux fois plus longtemps.
 - **Une file de gestes, pas un état** : un fichier déposé de l'extérieur ne peut pas revenir poser l'état suivant à chaque image.
 - **Le rollcall exige deux archers, chacun sur son entrée.** D'où les claviers virtuels : une `KeyboardInput(config, slot)` posée dans `TFGame.PlayerInputs[slot]`, emplacement 1 au pavé numérique, les suivants sur `F13`–`F23` (touches que rien n'utilise). Le jeu ne fait aucune différence avec un joueur.

@@ -64,48 +64,68 @@ namespace TFModFortRiseProbe
 
     public static void Load(IHarmony harmony)
     {
-      // Le type est imbrique dans MInput : on le prend par son nom complet plutot que
-      // par typeof, qui ne compile pas sur un type interne au jeu.
-      Type keyboard = AccessTools.Inner(typeof(MInput), "KeyboardData");
+      // **On insere notre appel DANS Engine.Update, juste apres MInput.Update().**
+      //
+      // MInput.Update appelle Keyboard.Update() quand la fenetre a le focus, et
+      // Keyboard.UpdateNull() sinon - or piloter depuis un terminal veut dire que la
+      // fenetre n'a PAS le focus. Jusqu'a FortRise 5.3.4 on accrochait donc ces deux
+      // methodes par postfixe. Sous FortRise 5.5.0 (net10, JIT a niveaux) cela ne tient
+      // plus : le JIT recompile l'appelant au bout de quelques secondes et y INLINE
+      // l'appele, ce qui contourne le detour. Constate le 2026-12-16 : postfixe sur
+      // KeyboardData.Update jamais appele ; postfixe sur MInput.Update appele ~40 s puis
+      // plus jamais (file de touches figee), sans une ligne d'erreur.
+      //
+      // Engine.Update, lui, est appele par appel virtuel depuis Game.Tick : jamais inline.
+      // Un transpileur y ajoute notre appel apres celui de MInput.Update, a l'endroit ou
+      // l'etat du clavier vient d'etre pose et ou la scene ne l'a pas encore lu.
+      System.Reflection.MethodInfo engineUpdate = AccessTools.DeclaredMethod(typeof(Engine), "Update");
 
-      if (keyboard == null)
+      if (engineUpdate == null)
       {
-        Logger.Error("[Probe] MInput.KeyboardData introuvable : aucune touche virtuelle");
+        Logger.Error("[Probe] Engine.Update introuvable : aucune touche virtuelle");
         return;
       }
 
-      // **Les DEUX rafraichissements, et c'est indispensable.**
-      //
-      // MInput.Update n'appelle Keyboard.Update() que si Engine.Instance.IsActive -
-      // c'est-a-dire si la FENETRE EST AU PREMIER PLAN. Sinon il appelle UpdateNull, qui
-      // pose un etat vide. Or piloter le jeu depuis un terminal veut dire, par
-      // construction, que la fenetre n'a pas le focus : n'accrocher que Update revenait
-      // a n'avoir de touches virtuelles que lorsqu'on n'en a pas besoin.
-      //
-      // Le meme postfixe sert aux deux : il repart des touches reelles - vides dans le
-      // cas nul - et y ajoute la sienne.
-      int hooked = 0;
+      harmony.Patch(engineUpdate,
+          transpiler: new HarmonyMethod(typeof(VirtualKeys), nameof(EngineUpdate_transpiler)));
 
-      foreach (string name in new[] { "Update", "UpdateNull" })
+      if (inserted == 0)
       {
-        System.Reflection.MethodInfo method = AccessTools.DeclaredMethod(keyboard, name);
+        Logger.Error("[Probe] appel a MInput.Update introuvable dans Engine.Update : aucune touche virtuelle");
+      }
+    }
 
-        if (method == null)
+    private static int inserted;
+
+    /// <summary>Ajoute <c>VirtualKeys.AfterInput()</c> apres chaque <c>call MInput.Update</c>.</summary>
+    public static IEnumerable<CodeInstruction> EngineUpdate_transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+      System.Reflection.MethodInfo after = AccessTools.Method(typeof(VirtualKeys), nameof(AfterInput));
+
+      foreach (CodeInstruction ins in instructions)
+      {
+        yield return ins;
+
+        if ((ins.opcode == System.Reflection.Emit.OpCodes.Call || ins.opcode == System.Reflection.Emit.OpCodes.Callvirt)
+            && ins.operand is System.Reflection.MethodInfo m
+            && m.Name == "Update"
+            && m.DeclaringType != null && m.DeclaringType.Name == "MInput"
+            && m.GetParameters().Length == 0)
         {
-          Logger.Error($"[Probe] MInput.KeyboardData.{name} introuvable");
-          continue;
+          yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Call, after);
+          inserted++;
         }
-
-        harmony.Patch(method,
-            postfix: new HarmonyMethod(typeof(VirtualKeys), nameof(Update_patch)));
-
-        hooked++;
       }
+    }
 
-      if (hooked == 0)
-      {
-        Logger.Error("[Probe] aucune touche virtuelle : rien n'a pu etre accroche");
-      }
+    /// <summary>Nombre d'images ou l'on est passe (diagnostic, ligne vk.calls de state.txt).</summary>
+    public static long Calls;
+
+    /// <summary>Appele chaque image par Engine.Update, l'etat du clavier tout juste lu.</summary>
+    public static void AfterInput()
+    {
+      Calls++;
+      Update_patch(MInput.Keyboard);
     }
 
     /// <summary>Met un geste en file. Rend faux si la touche est inconnue.</summary>

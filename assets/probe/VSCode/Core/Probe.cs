@@ -246,6 +246,7 @@ namespace TFModFortRiseProbe
       text.AppendLine("active=" + (Engine.Instance != null && Engine.Instance.IsActive));
       text.AppendLine("queue=" + VirtualKeys.Pending);
       text.AppendLine("holding=" + VirtualKeys.Holding);
+      text.AppendLine("vk.calls=" + VirtualKeys.Calls);
       text.AppendLine("auto=" + AutoAdvance.Describe);
 
       // Qui tient quel emplacement : sans cela on ne sait pas si une touche envoyee
