@@ -32,6 +32,12 @@ Reconnaître un archer IA : sa manette est une classe hors du namespace `TowerFa
 
 FortRise 5 bride à 60 i/s (`Engine.IsFixedTimeStep` vrai). Couper le pas fixe pendant l'entraînement **et** imposer `TimeMult = 1`, `DeltaTime = 1/60` en préfixe de `Level.Update` (setters privés d'`Engine`). Journaliser le TimeMult moyen pour vérifier. Les journaux bavards ralentissent aussi le jeu (mode léger de Kepler : bilans seulement).
 
+**Entraînement fenêtre réduite (FortRise 5.5.0)** :
+- Le module interne `FortRise.ImGui` démarre une image ImGui dans un postfix d'`Engine.Draw` ; fenêtre réduite, la taille est négative → boîte native « Assertion failed … Invalid DisplaySize value » qui fige le jeu. Sauter `FortRise.ImGuiLib.ImGuiModule.Engine_Draw_Postfix` (type trouvé dans l'AppDomain) tant que `SDL_GetWindowFlags` (par réflexion dans `SDL3.SDL` de FNA.dll : un `DllImport("SDL3")` de mod est détourné vers `_RelinkerCache` et échoue) dit `SDL_WINDOW_MINIMIZED` (0x40).
+- **Ne pas couper le dessin** (`SuppressDraw`) fenêtre réduite : FNA3D ne libère les textures qu'à la présentation d'une image ; chaque rechargement de niveau garde les siennes (+100 Mo GPU / 30 s), puis « Failed to create texture » ou accès mémoire dans `LightingLayer.RenderLightCanvas`. Mesurer avec `Get-Counter "\GPU Process Memory(pid_N*)\Dedicated Usage"`. Sauter `RenderLightCanvas` casse la fin de niveau (« Disposing target that is still bound »).
+- Lancer un entraînement long par `Invoke-CimMethod Win32_Process Create` : un processus lancé depuis l'app Claude meurt quand elle se met à jour.
+- LoaderAI : changer le type d'IA d'un emplacement en pleine partie (`SetPlayerType`) donne un agent qui n'a jamais reçu `SetLevel` → `NullReferenceException` dans `Agent.Play`. Corrigé dans LoaderAI (`EnsureLevel` avant `Play`).
+
 ## Remplacer une manette
 
 `TFGame.PlayerInputs[i] = monInput` (classe dérivée de `PlayerInput`/`KeyboardInput` qui surcharge `GetState()`) : Arcade le fait pendant une fatality, Orders rejoue une manette enregistrée (transpileur sur l'unique `GetState` de `Player.Update`, car original et fantôme partagent le même index). Rendre la manette d'origine à toutes les sorties.

@@ -12,6 +12,8 @@
 
 `FortRise\Logs\<date>.txt` : chaque ligne datée, niveau, nom du mod. Chercher après chaque lancement : le mod chargé, « non accroché » / « non inscrit » (gabarit), `Exception`, `Resource path ... not found`, `An item with the same key` (doublon de déploiement). Un mod au `meta.json` refusé (tiret dans le nom) n'y laisse **aucune** ligne.
 
+**Les vraies exceptions** d'un plantage sont dans `TowerFall\error_log.txt` (les plus récentes EN TÊTE), pas dans le journal FortRise, qui ne montre que la fermeture (« has been unloaded ») — l'écran d'erreur de FortRise passe par ImGui. Un plantage natif (accès mémoire, pilote) n'est que dans le journal Application de Windows (`.NET Runtime`, id 1026, avec la pile). Un jeu « qui répond » mais à 0 % de processeur : chercher une fenêtre `#32770` (boîte modale) du processus par `EnumWindows` et lire son texte.
+
 ## Piloter avec le mod Probe (`tf-mod-fortrise-probe`, `Ebe1.Probe`)
 
 Probe absent ou à reconstruire, format complet de `state.txt`, fonctions PowerShell `Send-Probe` / `Wait-Probe` : [probe.md](probe.md).
